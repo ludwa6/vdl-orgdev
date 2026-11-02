@@ -92,7 +92,7 @@ jobs:
         run: |
           # Each sheet carries the date it was generated. A change to that line
           # alone is not a change in the organisation, so drop it rather than
-          # commit 18 files every hour.
+          # commit every sheet every hour.
           if git diff --quiet -I '^> .* · [0-9]{4}-[0-9]{2}-[0-9]{2}$' -- docs/generated; then
             git checkout -- docs/generated
           fi

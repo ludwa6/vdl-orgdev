@@ -1,11 +1,22 @@
 # Validation sheets — one per circle
 
-**Generated. Do not edit by hand.** Every file here is rewritten by
-`scripts/build-validation-sheets.mjs` from the live Notion databases. A sheet that
-drifts from the database is worse than none, because it would be trusted in a meeting.
+**Generated. Do not edit by hand.** Every sheet in `pt/` and `en/` is rewritten (and stale
+ones removed) by `scripts/build-validation-sheets.mjs` from the live Notion databases. A sheet
+that drifts from the database is worse than none, because it would be trusted in a meeting.
 
 ```sh
 NOTION_API_KEY=... node scripts/build-validation-sheets.mjs
+```
+
+A circle renamed or dissolved in Notion leaves a sheet with no circle behind it, and the
+generator deletes those. If more than three in one language would go at once it refuses and
+the scheduled run fails, because a partial Notion response and a real reorganisation look the
+same from here. After a real reorganisation, run it by hand with the limit it names, read what
+it removed, then commit and push — the scheduled run passes no `PRUNE_LIMIT`, so it goes green
+again once no stale sheet is left.
+
+```sh
+PRUNE_LIMIT=5 NOTION_API_KEY=... node scripts/build-validation-sheets.mjs
 ```
 
 `pt/` is the working language; `en/` is the same sheet for anyone who needs it. Both are

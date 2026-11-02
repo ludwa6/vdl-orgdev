@@ -14,7 +14,7 @@
 //
 // Run:  NOTION_API_KEY=... node scripts/build-validation-sheets.mjs
 // ═══════════════════════════════════════════════════════════════
-import { writeFileSync, mkdirSync } from "node:fs";
+import { readdirSync, unlinkSync, writeFileSync, mkdirSync } from "node:fs";
 
 const NOTION_API = "https://api.notion.com/v1";
 const NOTION_VERSION = "2022-06-28";
@@ -228,8 +228,10 @@ function sheet(circle, lang) {
   return L.join("\n");
 }
 
+const LANGS = ["pt", "en"];
+
 let written = 0;
-for (const lang of ["pt", "en"]) {
+for (const lang of LANGS) {
   mkdirSync(`${OUT_DIR}${lang}`, { recursive: true });
   for (const c of circles) {
     const name = extractText(c.properties["Name"]);
@@ -237,4 +239,74 @@ for (const lang of ["pt", "en"]) {
     written++;
   }
 }
-console.log(`wrote ${written} sheets (${circles.length} circles x 2 languages) to docs/generated/validation/`);
+
+// ─────────────────────────────────────────────────────────── prune
+// Nothing used to remove a sheet. A circle dissolved in Notion kept its sheet,
+// describing a circle that no longer exists; a circle RENAMED got a second one
+// under the new slug, so two sheets stood for one circle, both looking current
+// and nothing saying which was live. See issue #15.
+//
+// The ceiling below is the whole difficulty. A partial Notion response is
+// indistinguishable from a reorganisation when read from inside this script:
+// if some circles are shared with the integration and others are not, the
+// query returns the visible ones and a sweep would delete the sheets for every
+// circle it could not see. refresh-graph.yml's sanity check does not cover
+// this — it throws on circleCount < 2, and a 3-of-9 response passes it.
+//
+// So above the ceiling this refuses and fails the run. A failed workflow is
+// mailed to whoever owns it; a wrongly committed deletion goes unnoticed for
+// days, which is the failure shape this repo's register is mostly made of.
+const DEFAULT_MAX_STALE = 3;
+const MAX_STALE = (() => {
+  const raw = process.env.PRUNE_LIMIT;
+  if (raw === undefined || raw === "") return DEFAULT_MAX_STALE;
+  // Number("abc") is NaN and `n > NaN` is false, so an unvalidated override
+  // would silently REMOVE the ceiling rather than raise it.
+  if (!/^\d+$/.test(raw)) {
+    throw new Error(`PRUNE_LIMIT must be a non-negative integer; got "${raw}".`);
+  }
+  return Number(raw);
+})();
+
+const wanted = new Set(circles.map((c) => `${slug(extractText(c.properties["Name"]))}.md`));
+
+// Both languages are planned before anything is deleted, so a refusal cannot
+// leave pt/ pruned and en/ untouched.
+const plan = LANGS.map((lang) => ({
+  lang,
+  stale: readdirSync(`${OUT_DIR}${lang}`)
+    .filter((f) => f.endsWith(".md") && !wanted.has(f))
+    .sort(),
+}));
+
+const worst = Math.max(...plan.map((p) => p.stale.length));
+if (worst > MAX_STALE) {
+  const listing = plan
+    .filter((p) => p.stale.length)
+    .map((p) => `  ${p.lang}/: ${p.stale.join(", ")}`)
+    .join("\n");
+  throw new Error(
+    `Refusing to prune ${worst} sheet${worst === 1 ? "" : "s"} from one language ` +
+    `(limit ${MAX_STALE}).\n${listing}\n` +
+    `Notion returned ${circles.length} circles. If the integration has lost sight of some of ` +
+    `them, fix that first: pruning now would delete their sheets. If the reorganisation is ` +
+    `real, run this by hand, read what it removes, then commit and push:\n` +
+    `  PRUNE_LIMIT=${worst} NOTION_API_KEY=... node scripts/build-validation-sheets.mjs\n` +
+    `The scheduled run passes no PRUNE_LIMIT, so it keeps failing until no stale sheet is ` +
+    `left in the repo. See issue #15.`,
+  );
+}
+
+let pruned = 0;
+for (const { lang, stale } of plan) {
+  for (const f of stale) {
+    unlinkSync(`${OUT_DIR}${lang}/${f}`);
+    console.log(`pruned ${lang}/${f} — no circle of that name in Notion`);
+    pruned++;
+  }
+}
+
+console.log(
+  `wrote ${written} sheets (${circles.length} circles x ${LANGS.length} languages)` +
+    `${pruned ? `, pruned ${pruned}` : ""} in docs/generated/validation/`,
+);
