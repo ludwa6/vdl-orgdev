@@ -1,7 +1,7 @@
 # Validation sheets — one per circle
 
-**Generated. Do not edit by hand.** Every sheet in `pt/` and `en/` is rewritten (and stale
-ones removed) by `scripts/build-validation-sheets.mjs` from the live Notion databases. A sheet
+**The sheets are generated. Do not edit them by hand.** Every sheet in `pt/` and `en/` is
+rewritten (and stale ones removed) by `scripts/build-validation-sheets.mjs` from the live Notion databases. A sheet
 that drifts from the database is worse than none, because it would be trusted in a meeting.
 
 ```sh
@@ -9,15 +9,13 @@ NOTION_API_KEY=... node scripts/build-validation-sheets.mjs
 ```
 
 A circle renamed or dissolved in Notion leaves a sheet with no circle behind it, and the
-generator deletes those. If more than three in one language would go at once it refuses and
+generator deletes those. If more than a few in one language would go at once, it refuses and
 the scheduled run fails, because a partial Notion response and a real reorganisation look the
-same from here. After a real reorganisation, run it by hand with the limit it names, read what
-it removed, then commit and push — the scheduled run passes no `PRUNE_LIMIT`, so it goes green
-again once no stale sheet is left.
-
-```sh
-PRUNE_LIMIT=5 NOTION_API_KEY=... node scripts/build-validation-sheets.mjs
-```
+same from here. The error lists the sheets it would remove and says how many Notion returned.
+If Notion has lost sight of some circles, fix that first. If the reorganisation is real, run
+the command the error prints (it sets `PRUNE_LIMIT` to the number of sheets it found), read
+what it removed, then commit and push. The scheduled run passes no `PRUNE_LIMIT`, so it goes
+green again once no stale sheet is left.
 
 `pt/` is the working language; `en/` is the same sheet for anyone who needs it. Both are
 regenerated together.

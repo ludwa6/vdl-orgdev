@@ -93,6 +93,23 @@ itself.
 
 If the doc impact is "none", say that too. It is a cheap sentence and its absence is ambiguous.
 
+### Dictated doc edit — the handoff in the other direction
+
+Sometimes the quickest way to keep a doc honest is for the Coder, already in the file's
+neighbourhood, to apply wording the Planner has written. That is allowed, but only as a named
+artifact, never as a request in passing (#15 is the case that showed the gap, #16 the fix):
+
+1. **The Planner gives the wording on the issue**, word for word, and says it is a dictated doc
+   edit. Intent alone is not enough; the point is that the person holding the whole document
+   wrote the words.
+2. **The Coder applies it verbatim**, and says on the issue which sentences, if any, it wrote
+   itself. Those are the Planner's to reword.
+3. **The commit references the issue**, as any commit here does.
+4. **The Planner reads the result after the commit** and fixes anything in its own commit.
+
+Before asking the Coder to touch any file, the Planner checks the table under *The line*. A
+review comment that says "and add the README to your files" is how #15 crossed it.
+
 ### The backstop
 
 `.githooks/pre-push` refuses a push whose commits touch the reader-visible files without an issue
