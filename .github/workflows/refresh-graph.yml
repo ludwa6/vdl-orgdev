@@ -96,7 +96,17 @@ jobs:
           if git diff --quiet -I '^> .* · [0-9]{4}-[0-9]{2}-[0-9]{2}$' -- docs/generated; then
             git checkout -- docs/generated
           fi
-          if git diff --quiet -- graph.json docs/generated; then
+          # git diff is blind to untracked files, so a sheet not yet in the repo
+          # is invisible to this guard. That bites when the FILE SET changes and
+          # the graph does not: a sheet regenerated after being removed in a
+          # commit, or a change to slug() or the language list, which writes
+          # every sheet under a new name and leaves the old ones untouched.
+          # Those files would be discarded with the runner. A Circle new to
+          # Notion was never at risk — it changes graph.json too, so the second
+          # clause already caught it. git status --porcelain reports untracked
+          # files; git diff --quiet still covers graph.json and modified sheets.
+          # See issue #12.
+          if [ -z "$(git status --porcelain docs/generated)" ] && git diff --quiet -- graph.json docs/generated; then
             echo "No structural change."
             exit 0
           fi
