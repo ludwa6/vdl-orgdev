@@ -18,11 +18,16 @@ Governança, o mapa da organização e a estrutura em Notion que está por trás
 | 3 | **[04. Como Trabalhamos](handbook/pt/04_Como_Trabalhamos.md)** | As reuniões, os Papéis de Círculo e o Registo de Decisões |
 | 4 | **[09. Linguagem Comum](handbook/pt/09_Linguagem_Comum.md)** | O glossário. Vale a pena tê-lo aberto ao lado |
 
-**Se é Secretário de um Círculo**, o documento que vai usar todas as semanas é o
-**[Manual do Secretário](docs/pt/manual-do-secretario.md)** — o que fazer depois de uma Reunião de
-Governança, o que se escreve no Registo de Decisões e onde se registam as alterações.
-Há uma versão inglesa em [`docs/en/secretary-manual.md`](docs/en/secretary-manual.md); a
-portuguesa é a que conta.
+**Se é Secretário de um Círculo**, há dois documentos a ter à mão. O **[Papel de
+Secretário](handbook/pt/04_Como_Trabalhamos.md#secretário)** — secção *Secretário* do documento 04 do
+Manual de Governança — diz *o que* o Secretário responde: Propósito, Responsabilidades e Domínio. O
+**[Manual do Secretário](docs/pt/manual-do-secretario.md)** diz *como se faz*, passo a passo: o que
+fazer depois de uma Reunião de Governança, o que se escreve no Registo de Decisões e onde se
+registam as alterações.
+
+Há versões inglesas do Papel em
+[`04_How_We_Work_EN.md`](handbook/en/04_How_We_Work_EN.md#secretary) e do Manual em
+[`docs/en/secretary-manual.md`](docs/en/secretary-manual.md); as portuguesas são as que contam.
 
 **O Manual completo** está em **https://valedalama.github.io/vdl-orgdev/handbook/pt/** — dez
 documentos, do 01 ao 10, para ler no navegador ou descarregar em Word. A versão inglesa está em
